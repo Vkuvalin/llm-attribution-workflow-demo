@@ -1,0 +1,35 @@
+flowchart TD
+    Start[Selected Object Type] --> Registry[Object Type Registry]
+
+    Registry --> Spec[Attribution Spec]
+
+    Spec --> Labels[Public Labels / UI Text]
+    Spec --> PhotoRules[Photo Quality Rules]
+    Spec --> Prompt[Prompt Template]
+    Spec --> Schema[Structured Output Schema]
+    Spec --> Renderer[Renderer Mapping]
+    Spec --> Evals[Object-specific Eval Cases]
+
+    PhotoRules --> PQ[Photo Quality Gate]
+    Prompt --> Context[Attribution Context Builder]
+    Schema --> Context
+
+    Context --> LLM[Structured LLM Call]
+    LLM --> Validation[Pydantic Validation]
+
+    Validation --> Result[Structured Attribution Result]
+    Result --> Renderer
+    Renderer --> Markdown[Markdown Artifact]
+    Renderer --> PDF[PDF Artifact]
+
+    Evals --> Regression[Regression Checks]
+    Regression --> Spec
+
+    NewType[New Object Type] --> Checklist[Implementation Checklist]
+    Checklist --> Registry
+    Checklist --> Labels
+    Checklist --> PhotoRules
+    Checklist --> Prompt
+    Checklist --> Schema
+    Checklist --> Renderer
+    Checklist --> Evals

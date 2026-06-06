@@ -1,0 +1,83 @@
+flowchart TD
+    User[User] --> Shells[UI Shells]
+
+    subgraph UI["UI shells / carrier layers"]
+        TG[Telegram MVP]
+        Web[Web UI - planned]
+        Mini[Telegram Mini App - planned]
+        Max[MAX - planned]
+    end
+
+    Shells --> TG
+    Shells --> Web
+    Shells --> Mini
+    Shells --> Max
+
+    TG --> Adapter[Backend Event Adapter]
+    Web --> Adapter
+    Mini --> Adapter
+    Max --> Adapter
+
+    Adapter --> Orchestrator[Workflow Orchestrator]
+
+    subgraph Workflow["Backend workflow layer"]
+        Orchestrator --> Router[Router]
+        Orchestrator --> Table[Transition Table]
+        Orchestrator --> Policies[Transition Policies]
+        Orchestrator --> Runner[Internal Step Runner]
+        Orchestrator --> Outcomes[WorkflowOutcome Contract]
+    end
+
+    Router --> Subflows[Workflow Subflows]
+
+    subgraph SubflowLayer["Subflows"]
+        ObjectSetup[Object Setup]
+        ModeSetup[Mode Setup]
+        PhotoIntake[Photo Intake]
+        PhotoQuality[Photo Quality Gate]
+        Description[Description Intake]
+        Inference[Final Attribution]
+        Validation[Result Validation]
+        Rendering[Result Rendering]
+        Delivery[Delivery]
+    end
+
+    Subflows --> ObjectSetup
+    Subflows --> ModeSetup
+    Subflows --> PhotoIntake
+    Subflows --> PhotoQuality
+    Subflows --> Description
+    Subflows --> Inference
+    Subflows --> Validation
+    Subflows --> Rendering
+    Subflows --> Delivery
+
+    PhotoIntake --> Media[Media Staging / Image Transport]
+    PhotoQuality --> LLM[Structured LLM Layer]
+    Inference --> LLM
+
+    subgraph LLMRuntime["LLM runtime"]
+        LLM --> Context[Context Builder]
+        Context --> Registry[Object Type Registry]
+        Registry --> Spec[Attribution Spec]
+        Spec --> Prompt[Prompt Template]
+        Spec --> Schema[Structured Output Schema]
+        Prompt --> Provider[LLM Provider API]
+        Schema --> Provider
+        Provider --> Pydantic[Pydantic Validation]
+    end
+
+    Pydantic --> Validation
+    Rendering --> Artifacts[Markdown / PDF Artifacts]
+    Delivery --> Shells
+
+    subgraph Storage["Persistence / storage"]
+        DB[(Workflow DB)]
+        Files[(Artifacts / media storage)]
+    end
+
+    Orchestrator --> DB
+    PhotoIntake --> DB
+    PhotoIntake --> Files
+    Rendering --> Files
+    Delivery --> Files

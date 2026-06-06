@@ -1,0 +1,43 @@
+flowchart TD
+    Start[Workflow internal step] --> Task{LLM task type}
+
+    Task --> PQ[Photo Quality]
+    Task --> FA[Final Attribution]
+
+    PQ --> PQContext[Photo Quality Context Builder]
+    FA --> FAContext[Attribution Context Builder]
+
+    PQContext --> EligiblePhotos[Eligible Photos Only]
+    FAContext --> EligiblePhotos
+
+    FAContext --> ObjectType[Object Type]
+    ObjectType --> Registry[Attribution Spec Registry]
+    Registry --> Prompt[Prompt Template]
+    Registry --> Schema[Structured Output Schema]
+    Registry --> RendererHint[Renderer / Field Semantics]
+
+    PQContext --> PQPrompt[Photo Quality Prompt]
+    PQContext --> PQSchema[Photo Quality Schema]
+
+    PQPrompt --> Provider[LLM Provider API]
+    PQSchema --> Provider
+    Prompt --> Provider
+    Schema --> Provider
+
+    Provider --> RawOutput[Provider Structured Output]
+    RawOutput --> Pydantic[Pydantic Validation]
+
+    Pydantic --> Valid{Valid?}
+
+    Valid -->|yes| StructuredResult[Structured Result]
+    Valid -->|no| RetryPolicy[Retry / Repair / Controlled Failure Policy]
+
+    StructuredResult --> Persist[Persist Result]
+    Persist --> TransitionPolicy[Transition Policy]
+    TransitionPolicy --> WorkflowState[Workflow State Update]
+
+    RetryPolicy --> RetryAllowed{Retry allowed?}
+    RetryAllowed -->|yes| Provider
+    RetryAllowed -->|no| Failed[Controlled Failure]
+
+    Failed --> WorkflowState

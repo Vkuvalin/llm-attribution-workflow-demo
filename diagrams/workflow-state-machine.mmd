@@ -1,0 +1,40 @@
+stateDiagram-v2
+    [*] --> AWAITING_OBJECT_TYPE
+
+    AWAITING_OBJECT_TYPE --> AWAITING_MODE: object_type_selected
+    AWAITING_MODE --> AWAITING_OBJECT_TYPE: safe_back
+
+    AWAITING_MODE --> AWAITING_MAIN_PHOTOS: mode_selected
+    AWAITING_MAIN_PHOTOS --> AWAITING_MODE: safe_back_before_photo_check
+
+    AWAITING_MAIN_PHOTOS --> PHOTO_QUALITY_CHECK: check_photos
+
+    PHOTO_QUALITY_CHECK --> AWAITING_DESCRIPTION: quality_good
+    PHOTO_QUALITY_CHECK --> AWAITING_PHOTO_CONFIRMATION: acceptable_with_missing_views
+    PHOTO_QUALITY_CHECK --> AWAITING_MAIN_PHOTOS: insufficient_quality
+    PHOTO_QUALITY_CHECK --> AWAITING_MAIN_PHOTOS: object_type_mismatch
+
+    AWAITING_PHOTO_CONFIRMATION --> AWAITING_DESCRIPTION: continue_with_current_photos
+    AWAITING_PHOTO_CONFIRMATION --> AWAITING_MAIN_PHOTOS: upload_more_photos
+
+    AWAITING_DESCRIPTION --> READY_FOR_INFERENCE: description_valid
+
+    READY_FOR_INFERENCE --> INFERENCE_RUNNING: internal_start
+    INFERENCE_RUNNING --> RESULT_VALIDATION: model_output_received
+
+    RESULT_VALIDATION --> RESULT_RENDERING: output_valid
+    RESULT_VALIDATION --> INFERENCE_RUNNING: retry_allowed
+    RESULT_VALIDATION --> FAILED: validation_failed_max_retries
+
+    RESULT_RENDERING --> DELIVERY: artifacts_created
+    DELIVERY --> COMPLETED: delivered
+
+    AWAITING_OBJECT_TYPE --> CANCELLED: cancel
+    AWAITING_MODE --> CANCELLED: cancel
+    AWAITING_MAIN_PHOTOS --> CANCELLED: cancel
+    AWAITING_PHOTO_CONFIRMATION --> CANCELLED: cancel
+    AWAITING_DESCRIPTION --> CANCELLED: cancel
+
+    FAILED --> [*]
+    CANCELLED --> [*]
+    COMPLETED --> [*]
