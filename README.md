@@ -1,19 +1,19 @@
 # LLM Attribution Workflow Demo
 
-> Публичная documentation-first демонстрация закрытого MVP-проекта: backend-controlled LLM workflow для AI-assisted атрибуции антикварных предметов.
+> Публичная документационная демонстрация закрытого MVP-проекта: управляемый бекендом LLM-workflow для AI-assisted атрибуции антикварных предметов.
 
-Этот репозиторий не является open-source версией коммерческого продукта и не раскрывает private source code, реальные prompts/schemas, пользовательские данные или production secrets. Его цель — показать архитектуру, инженерные решения и подход к построению надежной LLM feature.
+Этот репозиторий не является open-source-версией коммерческого продукта и не раскрывает приватный исходный код, реальные prompts/schemas, пользовательские данные или production secrets. Его цель — показать архитектуру, инженерные решения и подход к построению надежной LLM-функции.
 
 ---
 
-## 1. Short Summary
+## 1. Краткое описание
 
 **LLM Attribution Workflow Demo** основан на приватном проекте **Antique Attribution AI** — backend-first MVP для первичной AI-атрибуции антикварных предметов.
 
-Система построена не как “чат с моделью” и не как один большой prompt, а как **backend-controlled workflow**:
+Система построена не как «чат с моделью» и не как один большой prompt, а как **workflow, управляемый бекендом**:
 
 ```text
-UI event
+UI-событие
 → backend event adapter
 → workflow orchestrator
 → transition table
@@ -28,30 +28,30 @@ UI event
 
 ---
 
-## 2. What This Demo Shows
+## 2. Что показывает эта демонстрация
 
 Этот demo-repository показывает:
 
-- explicit workflow/state-machine architecture;
-- backend-owned transitions, validation, persistence and delivery;
+- явную workflow/state-machine architecture;
+- transitions, validation, persistence и delivery, которыми владеет backend;
 - photo quality gate перед final inference;
 - structured LLM outputs и backend Pydantic validation;
-- object-type registry/spec approach для расширения под разные предметы;
+- object-type registry/spec approach для расширения под разные типы предметов;
 - deterministic Markdown/PDF rendering поверх structured result;
 - separation of concerns между UI shell, workflow, LLM layer, storage и delivery;
 - production-oriented design boundaries без публикации приватной реализации.
 
 ---
 
-## 3. What Is Intentionally Omitted
+## 3. Что намеренно не включено
 
 Этот публичный репозиторий намеренно не включает:
 
-- private source code закрытого MVP;
-- real prompts и full schemas;
+- приватный исходный код закрытого MVP;
+- реальные prompts и полные schemas;
 - API keys, tokens, provider credentials и `.env`;
-- user photos, user data и реальные commercial cases;
-- полную payment/balance implementation;
+- пользовательские фото, пользовательские данные и реальные commercial cases;
+- полную реализацию payment/balance layer;
 - deployment secrets и production configuration;
 - коммерчески чувствительную attribution logic.
 
@@ -59,7 +59,7 @@ UI event
 
 ---
 
-## 4. Current Private MVP Status
+## 4. Текущий статус приватного MVP
 
 Приватный MVP реализует end-to-end happy path:
 
@@ -92,11 +92,11 @@ MAX
 
 ---
 
-## 5. Architecture Overview
+## 5. Обзор архитектуры
 
 ```mermaid
 flowchart TD
-    User[User] --> TG[Telegram UI]
+    User[Пользователь] --> TG[Telegram UI]
     User --> Web[Web UI - planned]
     User --> MiniApp[Telegram Mini App - planned]
     User --> Max[MAX - planned]
@@ -133,7 +133,7 @@ flowchart TD
 
 ---
 
-## 6. Core Workflow Principle
+## 6. Базовый принцип workflow
 
 Главный принцип проекта:
 
@@ -255,7 +255,7 @@ LLM runtime строится вокруг structured outputs и backend validati
 - prompt-only JSON не считается надежным production-like contract;
 - photo quality и final attribution — разные LLM tasks с разными output sizes и token budgets;
 - deterministic tests не должны вызывать real LLM/API;
-- manual smoke/eval scripts могут использовать real provider only under explicit control.
+- manual smoke/eval scripts могут использовать real provider только под явным контролем.
 
 ---
 
@@ -336,7 +336,7 @@ Backend tests проверяют:
 - fallback paths;
 - state persistence;
 - rendering/delivery logic;
-- no direct LLM calls from UI layer.
+- отсутствие прямых LLM calls из UI layer.
 
 LLM evals должны проверять:
 
@@ -349,7 +349,7 @@ LLM evals должны проверять:
 - hallucination / unsupported claims;
 - regression after prompt/schema/model changes.
 
-Example eval dimensions:
+Примеры eval dimensions:
 
 ```text
 schema pass rate
@@ -363,11 +363,11 @@ object-specific rubric score
 
 ---
 
-## 13. Why This Is Technically Interesting
+## 13. Почему это технически интересно
 
-The project is technically interesting because it treats an LLM feature as a backend workflow system rather than a prompt wrapper.
+Проект технически интересен, потому что рассматривает LLM-функцию как backend workflow system, а не как prompt wrapper.
 
-Key engineering decisions:
+Ключевые инженерные решения:
 
 - explicit state machine;
 - backend-controlled transitions;
@@ -384,7 +384,7 @@ Key engineering decisions:
 
 ## 14. Roadmap
 
-Implemented in private MVP:
+Реализовано в приватном MVP:
 
 - Telegram shell;
 - backend workflow happy path;
@@ -412,26 +412,26 @@ Planned / in progress:
 
 ---
 
-## 15. Interview Discussion Points
+## 15. Темы для обсуждения на собеседовании
 
-This demo can be discussed through several engineering angles:
+Эту демонстрацию можно обсуждать через несколько инженерных углов:
 
-1. Why backend-controlled workflow is safer than one-shot prompting.
-2. How state machine architecture helps with reliability and recovery.
-3. How structured outputs and Pydantic validation reduce LLM integration risk.
-4. How photo quality gate protects final inference quality.
-5. How object-type registry supports domain expansion.
-6. How deterministic rendering separates product output from probabilistic generation.
-7. How evals should be designed for LLM features.
-8. How future UI shells can reuse the same backend workflow.
+1. Почему backend-controlled workflow безопаснее, чем one-shot prompting.
+2. Как state machine architecture помогает надежности и восстановлению после ошибок.
+3. Как structured outputs и Pydantic validation снижают риски LLM-интеграции.
+4. Как photo quality gate защищает качество final inference.
+5. Как object-type registry поддерживает расширение предметной области.
+6. Как deterministic rendering отделяет продуктовый вывод от вероятностной генерации.
+7. Как должны проектироваться evals для LLM-функций.
+8. Как будущие UI shells могут переиспользовать тот же backend workflow.
 
 ---
 
-## 16. Repository Status
+## 16. Статус репозитория
 
-This repository is a **public documentation demo** of a private MVP project.
+Этот репозиторий — **публичная документационная демонстрация** приватного MVP-проекта.
 
-It is intentionally lightweight and focuses on:
+Он намеренно легковесный и фокусируется на:
 
 ```text
 architecture
@@ -443,13 +443,12 @@ engineering decisions
 roadmap
 ```
 
-It is not intended to run as a standalone product.
+Он не предназначен для запуска как standalone product.
 
 ---
 
 ## 17. License / Disclosure
 
-This repository is published for portfolio and technical discussion purposes.
+Этот репозиторий опубликован для портфолио и технического обсуждения.
 
-It does not include private implementation details, real user data, commercial prompts, production schemas, API credentials or deployment secrets.
-
+Он не содержит приватных деталей реализации, реальных пользовательских данных, коммерческих prompts, production schemas, API credentials или deployment secrets.
